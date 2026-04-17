@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 # استيراد المكتبات الضرورية
+from keep_alive import keep_alive
+keep_alive()
 import asyncio
 import re
 import httpx
@@ -15,13 +17,10 @@ from telegram.ext import Application, CommandHandler, ContextTypes
 from telegram import Update
 
 # --- الإعدادات (املأ بياناتك هنا) ---
-# ضع رمز بوت تيليجرام الخاص بك هنا. يمكنك الحصول عليه من BotFather
-# مثال: YOUR_BOT_TOKEN = "1234567890:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
-YOUR_BOT_TOKEN = "8115203717:AAGxK5UGa8MRcCcQACCxNxAjpUATbN8SP7E" # <--- هذا السطر يحتاج للتغيير
+YOUR_BOT_TOKEN = "8115203717:AAGxK5UGa8MRcCcQACCxNxAjpUATbN8SP7E"
 
 # ==================== إضافة جديدة: معرفات مشرفين متعددة ====================
-# أضف معرفات مستخدم تيليجرام الخاصة بك وبقية المشرفين إلى القائمة أدناه
-ADMIN_CHAT_IDS = ["1630822492"] # مثال: ["YOUR_ADMIN_USER_ID_1", "YOUR_ADMIN_USER_ID_2"]
+ADMIN_CHAT_IDS = ["1630822492"]
 # =================================================================
 
 # معرفات الدردشة القديمة المحفوظة للتشغيل الأول
@@ -34,11 +33,9 @@ SMS_API_ENDPOINT = "https://ivas.tempnum.qzz.io/portal/sms/received/getsms"
 USERNAME = "kumailahmed1947@gmail.com"
 PASSWORD = "@Kumail1947"
 
-# تقليل الفاصل الزمني إلى ثانيتين للحفاظ على استجابة البوت وتقليل الحمل على الخادم
 POLLING_INTERVAL_SECONDS = 2 
-# تم تغيير اسم ملف الحالة
 STATE_FILE = "processed_sms_ids.json" 
-CHAT_IDS_FILE = "chat_ids.json" # ملف جديد لحفظ معرفات الدردشة
+CHAT_IDS_FILE = "chat_ids.json"
 
 # قائمة الدول
 COUNTRY_FLAGS = {
@@ -53,7 +50,7 @@ COUNTRY_FLAGS = {
     "جورجيا": "🇬🇪", "ألمانيا": "🇩🇪", "غانا": "🇬🇭", "اليونان": "🇬🇷", "غواتيمالا": "🇬🇹",
     "غينيا": "🇬🇳", "هايتي": "🇭🇹", "هندوراس": "🇭🇳", "هونغ كونغ": "🇭🇰", "المجر": "🇭🇺",
     "آيسلندا": "🇮🇸", "الهند": "🇮🇳", "إندونيسيا": "🇮🇩", "إيران": "🇮🇷", "العراق": "🇮🇶",
-    "أيرلندا": "🇮🇪", "إسرائيل": "🇮🇱", "إيطاليا": "🇮🇹", "ساحل العاج": "🇨🇮", "ساحل العاج": "🇨🇮", "جامايكا": "🇯🇲",
+    "أيرلندا": "🇮🇪", "إسرائيل": "🇮🇱", "إيطاليا": "🇮🇹", "ساحل العاج": "🇨🇮", "جامايكا": "🇯🇲",
     "اليابان": "🇯🇵", "الأردن": "🇯🇴", "كازاخستان": "🇰🇿", "كينيا": "🇰🇪", "الكويت": "🇰🇼",
     "قيرغيزستان": "🇰🇬", "لاوس": "🇱🇦", "لاتفيا": "🇱🇻", "لبنان": "🇱🇧", "ليبيريا": "🇱🇷",
     "ليبيا": "🇱🇾", "ليتوانيا": "🇱🇹", "لوكسمبورغ": "🇱🇺", "مدغشقر": "🇲🇬", "ماليزيا": "🇲🇾",
@@ -73,7 +70,7 @@ COUNTRY_FLAGS = {
     "اليمن": "🇾🇪", "زامبيا": "🇿🇲", "زيمبابوي": "🇿🇼", "دولة غير معروفة": "🏴‍☠️"
 }
 
-# كلمات مفتاحية للخدمات (لتحديد الخدمة من نص الرسالة)
+# كلمات مفتاحية للخدمات (تم إزالة المفتاح المكرر)
 SERVICE_KEYWORDS = {
     "فيسبوك": ["facebook"],
     "جوجل": ["google", "gmail"],
@@ -102,7 +99,6 @@ SERVICE_KEYWORDS = {
     "بليزارد": ["blizzard"],
     "فود باندا": ["foodpanda"],
     "باثاو": ["pathao"],
-    # كلمات مفتاحية لخدمات مضافة حديثاً
     "ماسنجر": ["messenger", "meta"],
     "جيميل": ["gmail", "google"],
     "يوتيوب": ["youtube", "google"],
@@ -136,12 +132,10 @@ SERVICE_KEYWORDS = {
     "زوهو": ["zoho"],
     "كورا": ["quora"],
     "ستاك أوفرفلو": ["stackoverflow"],
-    "لينكد إن": ["linkedin"],
     "إنديد": ["indeed"],
     "أب وورك": ["upwork"],
     "فايفر": ["fiverr"],
     "جلاس دور": ["glassdoor"],
-    "إير بي إن بي": ["airbnb"],
     "بوكينج دوت كوم": ["booking.com", "booking"],
     "كريم": ["careem"],
     "سويجي": ["swiggy"],
@@ -158,10 +152,10 @@ SERVICE_KEYWORDS = {
     "لاين": ["line"],
     "وي شات": ["wechat"],
     "في كي": ["vk", "vkontakte"],
-    "غير معروف": ["unknown"] # احتياطي، على الأرجح لن يكون له كلمات مفتاحية محددة
+    "غير معروف": ["unknown"]
 }
 
-# رموز تعبيرية للخدمات (للعرض في رسائل تيليجرام)
+# رموز تعبيرية للخدمات
 SERVICE_EMOJIS = {
     "تيليجرام": "📩", "واتساب": "🟢", "فيسبوك": "📘", "انستغرام": "📸", "ماسنجر": "💬",
     "جوجل": "🔍", "جيميل": "✉️", "يوتيوب": "▶️", "تويتر": "🐦", "إكس": "❌",
@@ -181,23 +175,54 @@ SERVICE_EMOJIS = {
     "فايبر": "📞", "لاين": "💬", "وي شات": "💬", "في كي": "🌐", "غير معروف": "❓"
 }
 
-# --- دوال إدارة معرفات الدردشة ---
+# ==================== تعريف دوال مساعدة في الأعلى ====================
+def escape_markdown(text):
+    """تجنب أحرف Markdown الخاصة"""
+    escape_chars = r'\_*[]()~`>#+-=|{}.!'
+    return re.sub(f'([{re.escape(escape_chars)}])', r'\\\1', str(text))
+
+# ==================== دوال إدارة معرفات الدردشة ====================
 def load_chat_ids():
     if not os.path.exists(CHAT_IDS_FILE):
-        with open(CHAT_IDS_FILE, 'w') as f:
-            json.dump(INITIAL_CHAT_IDS, f)
+        with open(CHAT_IDS_FILE, 'w', encoding='utf-8') as f:
+            json.dump(INITIAL_CHAT_IDS, f, ensure_ascii=False, indent=4)
         return INITIAL_CHAT_IDS
     try:
-        with open(CHAT_IDS_FILE, 'r') as f:
+        with open(CHAT_IDS_FILE, 'r', encoding='utf-8') as f:
             return json.load(f)
-    except (json.JSONDecodeError, FileNotFoundError):
+    except (json.JSONDecodeError, FileNotFoundError) as e:
+        print(f"⚠️ خطأ في قراءة ملف الدردشات: {e}. سيتم إنشاء ملف جديد.")
+        with open(CHAT_IDS_FILE, 'w', encoding='utf-8') as f:
+            json.dump(INITIAL_CHAT_IDS, f, ensure_ascii=False, indent=4)
         return INITIAL_CHAT_IDS
 
 def save_chat_ids(chat_ids):
-    with open(CHAT_IDS_FILE, 'w') as f:
-        json.dump(chat_ids, f, indent=4)
+    try:
+        with open(CHAT_IDS_FILE, 'w', encoding='utf-8') as f:
+            json.dump(chat_ids, f, ensure_ascii=False, indent=4)
+    except Exception as e:
+        print(f"❌ خطأ في حفظ معرفات الدردشة: {e}")
 
-# --- معالجات أوامر تيليجرام الجديدة ---
+def load_processed_ids():
+    if not os.path.exists(STATE_FILE): 
+        return set()
+    try:
+        with open(STATE_FILE, 'r', encoding='utf-8') as f:
+            return set(json.load(f))
+    except (json.JSONDecodeError, FileNotFoundError) as e:
+        print(f"⚠️ خطأ في قراءة الرسائل المعالجة: {e}. سيتم بدء قائمة جديدة.")
+        return set()
+
+def save_processed_id(sms_id):
+    try:
+        processed_ids = load_processed_ids()
+        processed_ids.add(sms_id)
+        with open(STATE_FILE, 'w', encoding='utf-8') as f:
+            json.dump(list(processed_ids), f, ensure_ascii=False, indent=4)
+    except Exception as e:
+        print(f"❌ خطأ في حفظ معرف الرسالة: {e}")
+
+# --- معالجات أوامر تيليجرام ---
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.message.from_user.id
     if str(user_id) in ADMIN_CHAT_IDS:
@@ -264,36 +289,28 @@ async def list_chats_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
     else:
         await update.message.reply_text("لا توجد معرفات دردشة مسجلة.")
 
-# --- الدوال الأساسية ---
-def escape_markdown(text):
-    escape_chars = r'\_*[]()~`>#+-=|{}.!'
-    return re.sub(f'([{re.escape(escape_chars)}])', r'\\\1', str(text))
-
-def load_processed_ids():
-    if not os.path.exists(STATE_FILE): return set()
-    try:
-        with open(STATE_FILE, 'r') as f: return set(json.load(f))
-    except (json.JSONDecodeError, FileNotFoundError): return set()
-
-def save_processed_id(sms_id):
-    processed_ids = load_processed_ids()
-    processed_ids.add(sms_id)
-    with open(STATE_FILE, 'w') as f: json.dump(list(processed_ids), f)
-
+# --- الدوال الأساسية لجلب الرسائل ---
 async def fetch_sms_from_api(client: httpx.AsyncClient, headers: dict, csrf_token: str):
     all_messages = []
     try:
-        today = datetime.utcnow() # استخدام التوقيت العالمي
-        start_date = today - timedelta(days=1) # بيانات آخر 24 ساعة
+        today = datetime.utcnow()
+        start_date = today - timedelta(days=1)
         from_date_str, to_date_str = start_date.strftime('%m/%d/%Y'), today.strftime('%m/%d/%Y')
         first_payload = {'from': from_date_str, 'to': to_date_str, '_token': csrf_token}
         summary_response = await client.post(SMS_API_ENDPOINT, headers=headers, data=first_payload)
         summary_response.raise_for_status()
         summary_soup = BeautifulSoup(summary_response.text, 'html.parser')
         group_divs = summary_soup.find_all('div', {'class': 'pointer'})
-        if not group_divs: return []
+        if not group_divs: 
+            return []
         
-        group_ids = [re.search(r"getDetials\('(.+?)'\)", div.get('onclick', '')).group(1) for div in group_divs if re.search(r"getDetials\('(.+?)'\)", div.get('onclick', ''))]
+        group_ids = []
+        for div in group_divs:
+            onclick_attr = div.get('onclick', '')
+            match = re.search(r"getDetials\('(.+?)'\)", onclick_attr)
+            if match:
+                group_ids.append(match.group(1))
+        
         numbers_url = urljoin(BASE_URL, "portal/sms/received/getsms/number")
         sms_url = urljoin(BASE_URL, "portal/sms/received/getsms/number/sms")
 
@@ -302,7 +319,8 @@ async def fetch_sms_from_api(client: httpx.AsyncClient, headers: dict, csrf_toke
             numbers_response = await client.post(numbers_url, headers=headers, data=numbers_payload)
             numbers_soup = BeautifulSoup(numbers_response.text, 'html.parser')
             number_divs = numbers_soup.select("div[onclick*='getDetialsNumber']")
-            if not number_divs: continue
+            if not number_divs: 
+                continue
             phone_numbers = [div.text.strip() for div in number_divs]
             
             for phone_number in phone_numbers:
@@ -315,11 +333,13 @@ async def fetch_sms_from_api(client: httpx.AsyncClient, headers: dict, csrf_toke
                     sms_text_p = card.find('p', class_='mb-0')
                     if sms_text_p:
                         sms_text = sms_text_p.get_text(separator='\n').strip()
-                        date_str = datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S') # استخدام التوقيت العالمي
+                        date_str = datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')
                         
                         country_name_match = re.match(r'([a-zA-Z\s]+)', group_id)
-                        if country_name_match: country_name = country_name_match.group(1).strip()
-                        else: country_name = group_id.strip()
+                        if country_name_match: 
+                            country_name = country_name_match.group(1).strip()
+                        else: 
+                            country_name = group_id.strip()
                         
                         service = "غير معروف"
                         lower_sms_text = sms_text.lower()
@@ -332,8 +352,16 @@ async def fetch_sms_from_api(client: httpx.AsyncClient, headers: dict, csrf_toke
                         unique_id = f"{phone_number}-{sms_text}"
                         flag = COUNTRY_FLAGS.get(country_name, "🏴‍☠️")
                         
-                        # استخدام 'sms_text' بدلاً من 'full_sms_text'
-                        all_messages.append({"id": unique_id, "time": date_str, "number": phone_number, "country": country_name, "flag": flag, "service": service, "code": code, "full_sms": sms_text}) 
+                        all_messages.append({
+                            "id": unique_id, 
+                            "time": date_str, 
+                            "number": phone_number, 
+                            "country": country_name, 
+                            "flag": flag, 
+                            "service": service, 
+                            "code": code, 
+                            "full_sms": sms_text
+                        }) 
         return all_messages
     except httpx.RequestError as e:
         print(f"❌ مشكلة في الشبكة (httpx): {e}")
@@ -350,10 +378,8 @@ async def send_telegram_message(context: ContextTypes.DEFAULT_TYPE, chat_id: str
         service_name, code_str = message_data.get("service", "غير متوفر"), message_data.get("code", "غير متوفر")
         full_sms_text = message_data.get("full_sms", "غير متوفر")
         
-        # إضافة رمز تعبيري للخدمة
-        service_emoji = SERVICE_EMOJIS.get(service_name, "❓") # إذا لم يتم العثور على الخدمة، عرض '❓'
+        service_emoji = SERVICE_EMOJIS.get(service_name, "❓")
 
-        # تنسيق الرسالة معاد إلى الحالة السابقة مع مسافات إضافية
         full_message = (f"🔔 *تم استلام رمز التحقق بنجاح*\n\n" 
                         f"📞 *الرقم:* `{escape_markdown(number_str)}`\n" 
                         f"🔑 *الرمز:* `{escape_markdown(code_str)}`\n" 
@@ -367,12 +393,11 @@ async def send_telegram_message(context: ContextTypes.DEFAULT_TYPE, chat_id: str
     except Exception as e:
         print(f"❌ خطأ في إرسال الرسالة إلى معرف الدردشة {chat_id}: {e}")
 
-# --- المهمة أو العملية الرئيسية ---
+# --- المهمة الرئيسية ---
 async def check_sms_job(context: ContextTypes.DEFAULT_TYPE):
-    print(f"\n--- [{datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')}] جاري التحقق من وجود رسائل جديدة ---") # استخدام التوقيت العالمي
+    print(f"\n--- [{datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')}] جاري التحقق من وجود رسائل جديدة ---")
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'}
     
-    # توجيه عميل httpx لمتابعة إعادة التوجيه
     async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
         try:
             print("ℹ️ محاولة تسجيل الدخول...")
@@ -380,11 +405,11 @@ async def check_sms_job(context: ContextTypes.DEFAULT_TYPE):
             soup = BeautifulSoup(login_page_res.text, 'html.parser')
             token_input = soup.find('input', {'name': '_token'})
             login_data = {'email': USERNAME, 'password': PASSWORD}
-            if token_input: login_data['_token'] = token_input['value']
+            if token_input: 
+                login_data['_token'] = token_input['value']
 
             login_res = await client.post(LOGIN_URL, data=login_data, headers=headers)
             
-            # إعادة التوجيه 302 قد تكون علامة على نجاح تسجيل الدخول، لذا نتحقق من الرابط بدلاً من raise_for_status()
             if "login" in str(login_res.url):
                 print("❌ فشل تسجيل الدخول. تحقق من اسم المستخدم/كلمة المرور.")
                 return
@@ -424,27 +449,21 @@ async def check_sms_job(context: ContextTypes.DEFAULT_TYPE):
             print(f"❌ حدثت مشكلة في العملية الرئيسية: {e}")
             traceback.print_exc()
 
-# --- الجزء الرئيسي لبدء تشغيل البوت ---
+# --- تشغيل البوت ---
 def main():
     print("🚀 بوت iVasms إلى تيليجرام قيد التشغيل...")
 
-    # لم نعد نتحقق من 'YOUR_SECOND_ADMIN_ID_HERE'،
-    # لأنك قمت بتوفير المعرفات بشكل صحيح في ADMIN_CHAT_IDS.
-    # سيظهر تحذير إذا كانت قائمة ADMIN_CHAT_IDS فارغة.
     if not ADMIN_CHAT_IDS:
         print("\n!!! 🔴 تحذير: لم تقم بتعيين معرفات المشرفين بشكل صحيح في قائمة ADMIN_CHAT_IDS الخاصة بك. !!!\n")
         return
 
-    # إنشاء تطبيق البوت
     application = Application.builder().token(YOUR_BOT_TOKEN).build()
 
-    # إضافة معالجات الأوامر
     application.add_handler(CommandHandler("start", start_command))
     application.add_handler(CommandHandler("add_chat", add_chat_command))
     application.add_handler(CommandHandler("remove_chat", remove_chat_command))
     application.add_handler(CommandHandler("list_chats", list_chats_command))
 
-    # تعيين المهمة الرئيسية للتشغيل المتكرر على فترات محددة
     job_queue = application.job_queue
     job_queue.run_repeating(check_sms_job, interval=POLLING_INTERVAL_SECONDS, first=1)
 
@@ -452,7 +471,6 @@ def main():
     print("🤖 البوت متصل الآن. جاهز لاستقبال الأوامر.")
     print("⚠️ اضغط Ctrl+C لإيقاف البوت.")
     
-    # بدء تشغيل البوت
     application.run_polling()
 
 if __name__ == "__main__":
